@@ -1,0 +1,40 @@
+name: Build Split University Mods
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'automatic_university_enrollment.py'
+      - 'automatic_university_take_notes.py'
+      - 'build_split_mods.py'
+      - 'tests/test_split_mods.py'
+      - '.github/workflows/build-split-mods.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up the Sims 4-compatible Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.7.17'
+
+      - name: Run split-mod boundary tests
+        run: python -m unittest tests.test_split_mods -v
+
+      - name: Compile both TS4 script mods
+        run: python build_split_mods.py
+
+      - name: Upload both installable mods
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniversityMods-Split
+          path: UniversityMods-Split.zip
+          if-no-files-found: error
+          retention-days: 14
